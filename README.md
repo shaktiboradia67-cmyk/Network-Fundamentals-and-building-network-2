@@ -1,1 +1,318 @@
 # Network-Fundamentals-and-building-network-2
+# Q1.<p>Capture one TCP connection attempt from your laptop to your own default gateway. Start Wireshark with capture filter `host <gateway IP> and tcp port 80`, run `curl.exe -I http://<gateway IP>` once, stop the capture and save it as 'tcpip_tcp.pcapng'. Hint: If the router refuses port 80 you get a SYN answered by a RST, which is a valid result. Constraint: Send this one request only and do not log in to the router page.</p>
+Ans.> # 🌐 Task: Capture TCP Connection Attempt Using Wireshark
+
+## 🎯 Objective
+To capture and analyze a single TCP connection attempt from the laptop to its own default gateway using Wireshark.
+
+## 🛠️ Procedure
+
+### 🔹 Step 1: Find the Default Gateway
+1. Open Command Prompt.
+2. Execute:
+
+```cmd
+ipconfig
+```
+
+3. Identify the active Wi-Fi or Ethernet adapter.
+4. Note the **Default Gateway IP address**.
+
+### 🔹 Step 2: Start Wireshark Capture
+1. Open Wireshark.
+2. Select the active network interface.
+3. Enter the following capture filter, replacing `<GATEWAY_IP>` with your actual gateway IP:
+
+```text
+host <GATEWAY_IP> and tcp port 80
+```
+
+4. Start the packet capture.
+
+### 🔹 Step 3: Generate TCP Traffic
+
+Open Command Prompt and execute the following command exactly once:
+
+```cmd
+curl.exe -I http://<GATEWAY_IP>
+```
+
+Replace `<GATEWAY_IP>` with your actual default gateway IP address.
+
+**⚠️ Important:**
+- Send only one HTTP request.
+- Do not open the router page in a browser.
+- Do not log in to the router.
+- Do not repeat the command.
+
+### 🔹 Step 4: Stop and Save the Capture
+1. Immediately stop Wireshark after the command finishes.
+2. Select **File → Save As**.
+3. Save the capture file as:
+
+```text
+tcpip_tcp.pcapng
+```
+
+### 🔹 Step 5: Analyze TCP Packets
+
+Apply the following display filter:
+
+```wireshark
+tcp
+```
+
+Check for the following TCP packets:
+
+| TCP Flag | Description |
+|---|---|
+| SYN | Connection initiation request |
+| SYN, ACK | Connection accepted response |
+| ACK | Acknowledgment packet |
+| RST, ACK | Connection reset or refused response |
+
+To identify connection attempts, use:
+
+```wireshark
+tcp.flags.syn == 1
+```
+
+To identify reset packets, use:
+
+```wireshark
+tcp.flags.reset == 1
+```
+
+## 📊 Expected Results
+
+- A TCP SYN packet sent from the laptop to the default gateway on port 80.
+- A possible SYN-ACK response if the gateway accepts the connection.
+- A possible RST response if the gateway refuses the connection.
+
+**Note:** A SYN followed by RST is a valid result and indicates that the connection was refused.
+
+## 📂 Output File
+
+```text
+tcpip_tcp.pcapng
+```
+
+## 🏁 Conclusion
+
+Successfully captured and analyzed a single TCP connection attempt from the laptop to its default gateway using Wireshark. Examined TCP flags such as SYN, ACK, and RST to understand the connection establishment or refusal process.
+
+## 📌 Submission
+
+**File Name:** `tcpip_tcp.pcapng`
+
+**Capture Filter:** `host <GATEWAY_IP> and tcp port 80`
+
+**Command Used:** `curl.exe -I http://<GATEWAY_IP>`
+# Q2.<p>Capture one DNS exchange carried over UDP. Start Wireshark with capture filter `udp port 53`, run `nslookup -type=AAAA example.com` once, stop the capture and save it as 'tcpip_udp.pcapng'. Hint: A capture filter uses BPF syntax such as `udp port 53`, while display filters such as `dns` are typed in the bar after capturing.</p>
+Ans.> # 🌐 Task: Capture DNS Exchange Using UDP Protocol in Wireshark
+
+## 🎯 Objective
+To capture and analyze a DNS exchange carried over the UDP transport protocol using Wireshark.
+
+## 🛠️ Procedure
+
+### 🔹 Step 1: Open Wireshark
+1. Open Wireshark.
+2. Select your active Wi-Fi or Ethernet network interface.
+3. Enter the following **Capture Filter**:
+
+```text
+udp port 53
+```
+
+4. Start the packet capture.
+
+### 🔹 Step 2: Generate DNS Traffic
+
+1. Open Command Prompt.
+2. Execute the following command exactly once:
+
+```cmd
+nslookup -type=AAAA example.com
+```
+
+3. Wait for the DNS lookup to complete.
+
+### 🔹 Step 3: Stop and Save the Capture
+
+1. Immediately stop Wireshark after the command finishes.
+2. Click **File → Save As**.
+3. Save the capture file with the following name:
+
+```text
+tcpip_udp.pcapng
+```
+
+### 🔹 Step 4: Analyze Captured Packets
+
+Apply the following Wireshark display filter:
+
+```wireshark
+dns
+```
+
+To display UDP packets only:
+
+```wireshark
+udp
+```
+
+To identify DNS traffic over UDP:
+
+```wireshark
+udp.port == 53
+```
+
+### 🔹 Step 5: Verify DNS Packet Details
+
+Select a DNS packet and inspect the following fields:
+
+| Field | Description |
+|---|---|
+| Source IP | Address of the DNS query sender |
+| Destination IP | Address of the DNS server |
+| Source Port | Client's UDP source port |
+| Destination Port | UDP port 53 |
+| Protocol | DNS |
+| Query Type | AAAA |
+| Query Name | example.com |
+| Transport Protocol | UDP |
+
+## 📊 Expected Results
+
+- ✅ DNS query packet generated by `nslookup`.
+- ✅ DNS response packet from the DNS server.
+- ✅ UDP transport protocol.
+- ✅ Destination port 53.
+- ✅ AAAA query for `example.com`.
+
+**Note:** The DNS response may contain IPv6 addresses or indicate that no AAAA records are available.
+
+## 📂 Output File
+
+```text
+tcpip_udp.pcapng
+```
+
+## 🏁 Conclusion
+
+Successfully captured and analyzed a DNS exchange over the UDP transport protocol using Wireshark. Executed an AAAA record lookup for `example.com`, examined the DNS query and response packets, and saved the captured traffic in `tcpip_udp.pcapng`.
+
+## 📌 Submission Details
+
+**File Name:** `tcpip_udp.pcapng`
+
+**Capture Filter:** `udp port 53`
+
+**Command Used:** `nslookup -type=AAAA example.com`
+
+**Display Filter:** `dns`
+# Q3.<p>Build 'tcpip_headers.txt' from your two captures. Copy the details of the first TCP SYN packet (display filter `tcp.flags.syn == 1 && tcp.flags.ack == 0`) and of the DNS query (`dns.flags.response == 0`), and label each header section with its TCP/IP layer: Network Access, Internet, Transport or Application. Under each label write the MAC addresses, IP addresses and TTL, port numbers and flags it carries. Submit both captures and this file.</p>
+Ans.> # 🌐 Task: TCP/IP Header Analysis Using Wireshark
+
+## 🎯 Objective
+To extract and analyze the headers of the first TCP SYN packet and DNS query packet from the Wireshark captures and classify their information according to the four layers of the TCP/IP model.
+
+## 🛠️ Procedure
+
+### 🔹 Step 1: Open the TCP Capture
+1. Open Wireshark.
+2. Select **File → Open**.
+3. Open `tcpip_tcp.pcapng`.
+
+### 🔹 Step 2: Find the First TCP SYN Packet
+
+Apply the following display filter:
+
+```wireshark
+tcp.flags.syn == 1 && tcp.flags.ack == 0
+```
+
+1. Select the first matching TCP SYN packet.
+2. Expand the Packet Details pane.
+3. Right-click and select **Copy → All Visible Items**.
+4. Copy the packet details for analysis.
+
+### 🔹 Step 3: Find the DNS Query Packet
+
+1. Open `tcpip_udp.pcapng`.
+2. Apply the following display filter:
+
+```wireshark
+dns.flags.response == 0
+```
+
+3. Select the DNS query packet.
+4. Expand the Packet Details pane.
+5. Right-click and select **Copy → All Visible Items**.
+6. Copy the packet details for analysis.
+
+### 🔹 Step 4: Create the TCP/IP Header File
+
+Open Notepad and create a file named:
+
+```text
+tcpip_headers.txt
+```
+
+Add the following structure and fill in the actual values copied from Wireshark.
+
+---
+
+# 📄 TCP/IP HEADER ANALYSIS
+
+## 1. TCP SYN Packet
+
+**Packet Source:** `tcpip_tcp.pcapng`
+
+### 🔸 Layer 1: Network Access
+- Source MAC Address: [Enter actual source MAC]
+- Destination MAC Address: [Enter actual destination MAC]
+- Protocol: Ethernet II
+
+### 🔸 Layer 2: Internet
+- Source IP Address: [Enter actual source IP]
+- Destination IP Address: [Enter actual destination IP]
+- TTL: [Enter actual TTL]
+- Protocol: TCP (IP protocol number 6)
+
+### 🔸 Layer 3: Transport
+- Source Port: [Enter actual source port]
+- Destination Port: 80
+- Protocol: TCP
+- SYN Flag: 1
+- ACK Flag: 0
+- Sequence Number: [Enter actual sequence number]
+
+### 🔸 Layer 4: Application
+- Application Protocol: HTTP
+- Request Method: HEAD
+- Destination: Default Gateway
+
+---
+
+## 2. DNS Query Packet
+
+**Packet Source:** `tcpip_udp.pcapng`
+
+### 🔸 Layer 1: Network Access
+- Source MAC Address: [Enter actual source MAC]
+- Destination MAC Address: [Enter actual destination MAC]
+- Protocol: Ethernet II
+
+### 🔸 Layer 2: Internet
+- Source IP Address: [Enter actual source IP]
+- Destination IP Address: [Enter actual DNS server IP]
+- TTL: [Enter actual TTL]
+- Protocol: UDP (IP protocol number 17)
+
+### 🔸 Layer 3: Transport
+- Source Port: [Enter actual UDP source port]
+- Destination Port: 53
+- Protocol: UDP
+- UDP Length
